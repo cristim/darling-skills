@@ -73,6 +73,18 @@ Details:
 - **Write tests from the documented contract.** Make each test print one clear PASS/FAIL line, or exit non-zero on failure, so before and after can be compared mechanically.
 - **Keep test sources with the change** (for example `tests/` in the repo). The binaries are not committed.
 
+### Probing a real Mojave (10.14.4, i386) Mac without a compiler
+The i386 binaries that `guest-cc.sh` builds hang at start-up on a Mojave VM (the process sits in its image and dyld never prints anything, even
+with `DYLD_PRINT_LIBRARIES=1`). Adding `LC_LOAD_DYLINKER` (`-Wl,-dylinker_install_name,/usr/lib/dyld`), `-no_pie`, other minimum versions or dropping
+the ad-hoc signature did not help. Apple's own 32-bit Python does run there, so call the API through `ctypes` instead of compiling a probe:
+```
+arch -i386 /System/Library/Frameworks/Python.framework/Versions/2.7/bin/python2.7 probe.py     # sys.maxint is 2147483647 when it is 32-bit
+```
+`ctypes.cdll.LoadLibrary('/System/Library/Frameworks/Carbon.framework/Carbon')` gives the Carbon calls (for example `FSMakeFSSpec`,
+`FSpOpenDF`; an `FSSpec` is a `Structure` with `_pack_ = 2`: `short vRefNum; long parID; unsigned char name[64]`). Run it detached
+(`(cmd > out 2>&1 &); sleep N; cat out`) and read the file, as a hung process otherwise blocks the ssh session. `/usr/bin/python` is only a launcher
+there; `Carbon.File` in it is a stub. Keep to the Mac rules: `sw_vers` first, one `mktemp -d` per probe removed afterwards, no identifiers recorded.
+
 ## 4. Running in the guest
 ```
 timeout -s KILL 120 darling shell /Volumes/SystemRoot/<abs host path>/t </dev/null > out.txt 2>&1; echo rc=$?

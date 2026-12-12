@@ -8,6 +8,7 @@ Instructions and helper scripts that teach an AI coding agent how to work on [Da
 | `darling-debugging` | lldb inside the guest: installing it, batch debugging of x86_64 and i386 programs, diagnosing debugger failures |
 | `darling-app-compat-scan` | Listing the frameworks, classes and symbols an application uses that Darling lacks |
 | `darling-appdb-report` | Testing an app and submitting a compatibility report to [darling-appdb-database](https://github.com/darlinghq/darling-appdb-database) |
+| `darling-contrib-prs` | Integrating outside contributors' pull requests: review against AGENTS.md, before/after testing, macOS evidence, verdicts, carry branches for fixes, merge order |
 
 The other skills build on `darling-guest-testing`, so install all of them together.
 

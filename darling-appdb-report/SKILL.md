@@ -15,7 +15,7 @@ Host tools needed: ImageMagick, `pngquant`, `xdotool`, `xwd`, `xprop` and `xdpyi
 - Note the exact version and its **official download URL** (https, from the vendor; no mirrors, URL shorteners or raw IPs, which block auto-merge).
 - Check the database first. An existing software or version entry is reused, never edited (see section 7).
 - Untrusted download: give each download its own new directory in the scratchpad, keep scripts elsewhere, and never run anything from it on the host.
-- Check the binary's architectures with `llvm-objdump --macho --universal-headers` (it prints nothing for a thin, single-architecture binary; use `llvm-objdump --macho --private-headers <binary> | head` and read `cputype`, or `file`). On an x86_64 Darling, an arm64-only build cannot run; say so in the report rather than testing it.
+- Check the binary's architectures with `llvm-objdump --macho --universal-headers` (it prints nothing for a thin, single-architecture binary; use `llvm-objdump --macho --private-headers <binary> | head` and read `cputype`, or `file`). On an x86_64 Darling, an arm64-only build cannot run; say so in the report rather than testing it. A classic Mac OS program has no Mach-O headers: its code is in the resource fork (`CODE` resources for 68K) or in a PEF data fork (`cfrg` resource for PowerPC), and `file` on the data fork reports PEF.
 
 ## 2. Install it in the guest
 Host files are visible in the guest under `/Volumes/SystemRoot`.
@@ -98,7 +98,7 @@ python3 -I scripts/new_entry.py <checkout> "<Name>" <version> <status> descripti
 ```
 The layout, which the script produces:
 - `data/software/<N>/<Na>/<Dir>/index.json`: the software. `name` is the display name; `<Dir>` is that name with every character other than letters, digits, `.`, `_` and `-` removed (`SkyFighters 1945` is stored under `SkyFighters1945`).
-  - `cpu` is any of `x86-64`, `i386`, `arm64`. `free` is true or false.
+  - `cpu` is any of `x86-64`, `i386`, `arm64`, `ppc` and `68k/ppc`. Use `ppc` for PowerPC code (a PowerPC Mac OS X app or a classic PowerPC program) and `68k/ppc` for a classic program with 68K code, including a fat 68K/PowerPC one. `free` is true or false.
   - `categories` are ids that exist in `data/categories/` (for example games, productivity, developer-tools).
   - `links` maps labels such as `product` to https URLs.
   - The shard directories are the directory name's first character and first two characters, case-sensitive; `_` replaces the second for one-character names.
